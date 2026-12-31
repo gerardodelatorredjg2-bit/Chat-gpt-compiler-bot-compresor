@@ -1,0 +1,7 @@
+/target
+/.fps-build
+/.env
+/data/
+tmp/
+*.session
+*.session-journal
