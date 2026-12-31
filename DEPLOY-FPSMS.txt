@@ -1,0 +1,18 @@
+FPS.ms FREE - DESPLIEGUE DEL BINARIO PRECOMPILADO
+
+1. GitHub Actions compila el ejecutable Linux x86-64 en un runner de GitHub.
+2. Descarga el artefacto fpsms-linux-x86_64 y extrae el archivo app.
+3. Sube únicamente app a la raíz del contenedor.
+4. Configura Startup para ejecutar app (sin cargo install).
+5. En Environment configura:
+   TG_API_ID
+   TG_API_HASH
+   TG_BOT_TOKEN
+   FFMPEG_PATH
+   MAX_INPUT_MB=50
+   MAX_OUTPUT_MB=120
+   WORK_DIR=tmp
+6. FFmpeg debe estar disponible como binario Linux compatible con libx264.
+7. Inicia el contenedor y revisa Console.
+
+El bot procesa un solo vídeo a la vez. No se han incluido credenciales en el repositorio.
