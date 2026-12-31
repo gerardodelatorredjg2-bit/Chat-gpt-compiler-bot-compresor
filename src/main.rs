@@ -5,7 +5,6 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 
-use futures_util::StreamExt;
 use grammers_client::media::Media;
 use grammers_client::message::{InputMessage, Message};
 use grammers_client::update::Update;
@@ -187,7 +186,7 @@ async fn handle_message(client: &Client, message: Message, config: &Config) -> A
     let media = message.media();
     let document = match media {
         Some(Media::Document(document))
-            if document.raw.mime_type.to_ascii_lowercase().starts_with("video/") => document,
+            if document.mime_type().unwrap_or("").to_ascii_lowercase().starts_with("video/") => document,
         Some(_) => {
             send_text(client, peer_ref, "Ese archivo no parece ser un vídeo. Envíame un vídeo MP4, MOV, MKV o similar.").await;
             return Ok(());
@@ -195,7 +194,7 @@ async fn handle_message(client: &Client, message: Message, config: &Config) -> A
         None => return Ok(()),
     };
 
-    let advertised_size = document.raw.size as u64;
+    let advertised_size = document.size().unwrap_or(0) as u64;
     if advertised_size > config.max_input_bytes {
         send_text(
             client,
@@ -316,18 +315,15 @@ async fn run() -> AppResult<()> {
         )
         .await?;
 
-    while let Some(update) = updates.next().await {
-        match update? {
-            Update::NewMessage(message) => {
-                if let Err(error) = handle_message(&client, message, &config).await {
-                    eprintln!("Error procesando actualización: {error}");
-                }
+    while let Ok(update) = updates.next().await {
+        if let Update::NewMessage(message) = update {
+            if let Err(error) = handle_message(&client, message.into_inner(), &config).await {
+                eprintln!("Error procesando actualización: {error}");
             }
-            _ => {}
         }
     }
 
-    updates.sync_update_state().await;
+    updates.sync_update_state().await?;
     handle.quit();
     let _ = sender_task.await;
     Ok(())
