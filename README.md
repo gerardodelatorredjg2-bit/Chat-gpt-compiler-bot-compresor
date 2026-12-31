@@ -40,3 +40,6 @@ Si FPS.ms intenta compilar el código fuente, configura su modo de arranque para
 El plan de 128 MB RAM y 250 MB de almacenamiento es extremadamente limitado. Rust precompilado reduce el consumo de memoria de compilación a cero dentro del contenedor, pero no garantiza que bot + FFmpeg + vídeo quepan en RAM o disco. La compresión depende principalmente de CPU, códec, resolución y duración. El programa trabaja secuencialmente y limita FFmpeg a un hilo.
 
 La configuración predeterminada limita los vídeos entrantes a 50 MB y los salientes a 120 MB para evitar llenar el almacenamiento. Ajusta esos límites solo si tienes espacio suficiente y has comprobado las restricciones de Telegram y del hosting.
+
+
+Build workflow configured for GitHub Actions.
